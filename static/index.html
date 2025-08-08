@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-purple-100 flex items-center justify-center min-h-screen">
+    <div id="root"></div>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.20.6/babel.min.js"></script>
+    <script type="text/babel">
+        function EmotionDetector() {
+            const [image, setImage] = React.useState(null);
+            const [preview, setPreview] = React.useState(null);
+            const [result, setResult] = React.useState('');
+            const [loading, setLoading] = React.useState(false);
+            const handleImageChange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    setImage(file);
+                    setPreview(URL.createObjectURL(file));
+                    setResult('');
+                }
+            };
+            const handlePredict = async () => {
+                if (!image) {
+                    setResult('Please select an image.');
+                    return;
+                }
+                setLoading(true);
+                const formData = new FormData();
+                formData.append('file', image);
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/predict', {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    const data = await response.json();
+                    if (data.error) {
+                        setResult(`Error: ${data.error}`);
+                    } else {
+                        setResult(`Predicted Emotion: ${data.emotion}`);
+                    }
+                } catch (error) {
+                    setResult(`Error: ${error.message}`);
+                } finally {
+                    setLoading(false);
+                }
+            };
+            return (
+                <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full">
+                    <h1 className="text-2xl font-bold text-center mb-6 text-gray-800">Emotion Detection</h1>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="block w-full text-sm text-gray-500
+                            file:mr-4 file:py-2 file:px-4 file:rounded
+                            file:border-0 file:text-sm file:font-semibold
+                            file:bg-blue-50 file:text-blue-700
+                            hover:file:bg-blue-100 mb-4"
+                    />
+                    <button
+                        onClick={handlePredict}
+                        disabled={loading}
+                        className={`w-full py-2 rounded text-white font-semibold
+                            ${loading ? 'bg-blue-300 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'}`}
+                    >
+                        {loading ? 'Predicting...' : 'Predict Emotion'}
+                    </button>
+                    {preview && (
+                        <div className="mt-4 flex justify-center">
+                            <img src={preview} alt="Preview" className="max-w-full h-auto rounded" />
+                        </div>
+                    )}
+                    {result && (
+                        <div className="mt-4 text-center text-lg font-semibold text-gray-700">
+                            {result}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        ReactDOM.render(<EmotionDetector />, document.getElementById('root'));
+    </script>
+</body>
+</html>
