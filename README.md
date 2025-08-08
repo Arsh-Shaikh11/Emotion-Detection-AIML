@@ -8,7 +8,7 @@ It uses a **Kaggle dataset** to train the model on various emotions such as happ
 ##  Dataset
 
 The dataset used is from Kaggle:  
-🔗 [Facial Expression Recognition Dataset](https://www.kaggle.com/datasets/msambare/fer2013) *(or update this link with the exact one you used)*
+🔗 [Facial Expression Recognition Dataset](https://www.kaggle.com/datasets/msambare/fer2013) 
 
 To use it:
 1. Download the dataset manually from Kaggle.
